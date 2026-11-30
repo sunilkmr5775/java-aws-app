@@ -3,12 +3,16 @@ name: CI-CD
 on:
   push:
     branches: [ "main", "master" ]
+
   pull_request:
     branches: [ "main", "master" ]
+
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,19 +25,6 @@ jobs:
 
       - name: Build with Maven
         run: mvn -B package --file pom.xml
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v2
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_PASSWORD }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/java-aws-app:latest
 
       # Optional: Deploy to AWS ECS using AWS CLI (commented)
       # - name: Configure AWS credentials
